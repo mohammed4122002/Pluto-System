@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireClinicMember } from "@/lib/auth/require-clinic-access";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { BRAND } from "@/lib/brand";
 
 type RouteContext = { params: Promise<{ clinicId: string }> };
 
@@ -49,7 +50,7 @@ export async function POST(_request: Request, { params }: RouteContext) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: me.notify_chat_id,
-        text: "🔔 تنبيه تجريبي من MediSync — التنبيهات تعمل بنجاح ✅",
+        text: `🔔 تنبيه تجريبي من ${BRAND.name} — التنبيهات تعمل بنجاح ✅`,
       }),
     }
   );

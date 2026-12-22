@@ -142,7 +142,7 @@ export function AiInfoDialog({
             {hasContent ? (
               <span className="flex items-center gap-2">
                 معبّأة
-                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                <Badge className="bg-success/15 text-success">
                   {serviceCount} خدمة
                 </Badge>
               </span>

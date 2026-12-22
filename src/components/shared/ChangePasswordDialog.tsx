@@ -82,7 +82,7 @@ export function ChangePasswordDialog({ trigger }: { trigger?: React.ReactNode })
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
               <button
-                className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                className="flex size-8 shrink-0 items-center justify-center rounded-md text-plum-muted transition-colors hover:bg-plum-raised hover:text-plum-foreground"
                 aria-label="تغيير كلمة المرور"
               >
                 <KeyRound className="size-4" />

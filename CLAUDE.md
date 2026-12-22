@@ -1,4 +1,4 @@
-# MediSync AI — Project Context
+# وِدّ (Widd) — Project Context
 
 Multi-tenant SaaS: clinic owners get a dashboard + a WhatsApp/Telegram bot
 that automates:
@@ -21,6 +21,14 @@ Do not build: payments, multi-doctor/multi-branch, white-label, SMS/email,
 analytics/AI insights. Messenger/Instagram: wire the UI toggle and persist
 to DB only — n8n doesn't send on those channels yet. WhatsApp and Telegram
 both fully work (reminders, ratings, and the AI receptionist below).
+
+## Brand
+
+The platform was renamed from "MediSync AI" to **وِدّ (Widd)** on 2026-12-22.
+Name: `src/lib/brand.ts`; mark: `components/shared/Logo.tsx` + `app/icon.svg`;
+colors: tokens in `app/globals.css` (use tokens, never raw Tailwind palette
+colors; text on `coral` is always `plum`). n8n workflow and credential names
+and `MEDISYNC_N8N_READ_SECRET` keep the old name on purpose.
 
 ## Infrastructure accounts (changed 2026-07-13 — don't assume the old ones)
 

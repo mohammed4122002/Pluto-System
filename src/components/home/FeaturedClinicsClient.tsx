@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClinicCard, type PublicClinic } from "@/components/public/ClinicCard";
+import { BRAND } from "@/lib/brand";
 import { FilterSelect } from "@/components/public/FilterSelect";
 
 export function FeaturedClinicsClient({ initialClinics }: { initialClinics: PublicClinic[] }) {
@@ -30,24 +30,15 @@ export function FeaturedClinicsClient({ initialClinics }: { initialClinics: Publ
   return (
     <section className="scroll-mt-20">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <Badge
-            variant="outline"
-            className="mb-4 border-emerald-200 bg-emerald-50 text-emerald-700"
-          >
-            دليل العيادات
-          </Badge>
-          <h2 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
-            اكتشف العيادات المتخصصة بالقرب منك
-          </h2>
+        <div className="max-w-2xl">
+          <h2 className="text-balance text-3xl font-bold sm:text-4xl">عيادات تستخدم {BRAND.name}</h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            تصفح عيادات معروفة تستخدم منصة MediSync وتوفر تجربة حجز سلسة عبر
-            الذكاء الاصطناعي
+            تصفّح العيادات واحجز موعدك معها مباشرة.
           </p>
         </div>
 
         {countries.length > 0 && (
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex">
             <div className="w-full max-w-xs">
               <FilterSelect
                 value={selectedCountry}
@@ -78,7 +69,7 @@ export function FeaturedClinicsClient({ initialClinics }: { initialClinics: Publ
           )}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <Button asChild size="lg" className="gap-2">
             <Link href="/clinics">
               اعرض دليل العيادات الكامل

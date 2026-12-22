@@ -96,7 +96,7 @@ export function PatientsTable({ patients }: { patients: DerivedPatient[] }) {
                   <div className="flex flex-wrap items-center gap-1">
                     <Badge variant="secondary">{p.total}</Badge>
                     {p.completed > 0 && (
-                      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                      <Badge className="bg-success/15 text-success">
                         {p.completed} مكتمل
                       </Badge>
                     )}

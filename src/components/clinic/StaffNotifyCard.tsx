@@ -43,7 +43,7 @@ export function StaffNotifyCard({
           <BellRing className="size-4 text-primary" />
           تنبيهات تيليجرام (حجز جديد + تصعيد محادثة)
           {linked ? (
-            <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+            <Badge className="bg-success/15 text-success">
               مفعّل
             </Badge>
           ) : (
@@ -77,7 +77,7 @@ export function StaffNotifyCard({
           </div>
           {linked ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <p className="flex items-center gap-1 text-success">
                 <Check className="size-4" /> حسابك مربوط — ستصلك التنبيهات.
               </p>
               <Button type="button" variant="outline" size="sm" onClick={sendTest} disabled={testing}>

@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/shared/Logo";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({
@@ -18,6 +19,7 @@ export function EmptyState({
         className
       )}
     >
+      <LogoMark className="mb-1 size-10 text-secondary [--mark-heart:var(--card)]" />
       <p className="text-sm font-medium">{title}</p>
       {description ? (
         <p className="max-w-sm text-sm text-muted-foreground">{description}</p>

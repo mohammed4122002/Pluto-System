@@ -374,7 +374,7 @@ export function Step2_Channels({ data, update }: StepProps) {
                               خانة «When a message comes in» (POST) داخل إعداد الـ Sandbox/Sender
                             </li>
                           </ol>
-                          <p className="rounded-md bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
+                          <p className="rounded-md bg-success/10 p-2 text-success">
                             ✅ لا يحتاج توثيق بزنس للتجربة، والتوكن لا ينتهي. جرّب فوراً بإرسال كلمة
                             التفعيل للـ Sandbox من واتساب.
                           </p>
@@ -392,7 +392,7 @@ export function Step2_Channels({ data, update }: StepProps) {
                               <span dir="ltr">messages</span>
                             </li>
                           </ol>
-                          <p className="rounded-md bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
+                          <p className="rounded-md bg-success/10 p-2 text-success">
                             ✅ ربط رقم العيادة بالتطبيق يتم <b>تلقائياً</b> عند حفظ العيادة —
                             ما عاد تحتاج تربط كل عيادة يدوياً. تسجيل الـ Webhook (الخطوة ٤)
                             مرة واحدة للمنصة كلها ويكفي لجميع العيادات.

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
+  { href: "#how", label: "كيف يعمل" },
   { href: "#features", label: "المميزات" },
-  { href: "#how", label: "كيف تعمل" },
   { href: "#pricing", label: "الأسعار" },
   { href: "/clinics", label: "دليل العيادات" },
 ];
@@ -32,7 +32,7 @@ export function LandingMobileNav() {
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
         aria-expanded={open}
-        className="flex size-9 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="flex size-10 items-center justify-center rounded-lg text-plum-foreground transition-colors hover:bg-plum-raised"
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
@@ -41,10 +41,10 @@ export function LandingMobileNav() {
         <>
           <div
             onClick={() => setOpen(false)}
-            className="fixed inset-0 top-16 z-30 bg-black/20 backdrop-blur-sm"
+            className="fixed inset-0 top-18 z-30 bg-plum/60"
             aria-hidden
           />
-          <div className="absolute inset-x-0 top-16 z-40 border-b border-border/60 bg-background/95 p-4 shadow-brand-lg backdrop-blur-xl">
+          <div className="absolute inset-x-0 top-18 z-40 bg-card p-4 text-foreground shadow-brand-lg">
             <nav className="mx-auto flex max-w-6xl flex-col gap-1">
               {LINKS.map((link) => (
                 <Link
