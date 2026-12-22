@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, Pencil, Plus, Stethoscope, Trash2, Users } from "lucide-react";
+import { Clock, Pencil, Plus, Sparkles, Stethoscope, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { currencySymbol } from "@/lib/currency";
+import { ServiceTemplateDialog } from "@/components/clinic/ServiceTemplateDialog";
 import { saveService, removeService } from "@/app/clinic/[clinicId]/services/actions";
 import type { Service } from "@/types";
 
@@ -54,17 +56,22 @@ const EMPTY_DRAFT: DraftState = {
 
 export function ServicesManager({
   clinicId,
+  specialty,
+  currency,
   initialServices,
   employees,
   loadFailed,
 }: {
   clinicId: string;
+  specialty: string | null;
+  currency: string | null;
   initialServices: Service[];
   employees: Employee[];
   loadFailed: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   const [draft, setDraft] = useState<DraftState>(EMPTY_DRAFT);
   const [isPending, startTransition] = useTransition();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -138,14 +145,25 @@ export function ServicesManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {initialServices.length} خدمة مسجّلة
         </p>
-        <Button type="button" onClick={openAdd}>
-          <Plus className="size-4" />
-          إضافة خدمة
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loadFailed}
+            onClick={() => setTemplateOpen(true)}
+          >
+            <Sparkles className="size-4" />
+            إضافة من قالب
+          </Button>
+          <Button type="button" onClick={openAdd}>
+            <Plus className="size-4" />
+            إضافة خدمة
+          </Button>
+        </div>
       </div>
 
       {loadFailed ? (
@@ -163,7 +181,7 @@ export function ServicesManager({
             </span>
             <p className="text-sm font-medium">لا توجد خدمات بعد</p>
             <p className="text-xs text-muted-foreground">
-              أضف خدمات العيادة وحدّد الموظفين الذين يقدّمونها.
+              ابدأ من قالب تخصصك، أو أضف خدمات العيادة وحدّد الموظفين الذين يقدّمونها.
             </p>
           </CardContent>
         </Card>
@@ -220,7 +238,7 @@ export function ServicesManager({
                   </span>
                   {s.price != null && (
                     <span className="font-medium text-foreground">
-                      <span dir="ltr">{s.price}</span> ₪
+                      <span dir="ltr">{s.price}</span> {currencySymbol(currency)}
                     </span>
                   )}
                 </div>
@@ -245,6 +263,15 @@ export function ServicesManager({
         </div>
       )}
 
+      {templateOpen ? (
+        <ServiceTemplateDialog
+          clinicId={clinicId}
+          specialty={specialty}
+          services={initialServices}
+          onClose={() => setTemplateOpen(false)}
+        />
+      ) : null}
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[88vh] overflow-y-auto">
           <DialogHeader>
@@ -257,7 +284,7 @@ export function ServicesManager({
               <Input
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                placeholder="تنظيف بشرة عميق"
+                placeholder="كشف واستشارة"
               />
             </div>
             <div className="space-y-1.5">
@@ -281,7 +308,7 @@ export function ServicesManager({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>السعر (₪)</Label>
+                <Label>السعر ({currencySymbol(currency)})</Label>
                 <Input
                   type="number"
                   dir="ltr"

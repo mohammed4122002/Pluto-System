@@ -1,3 +1,5 @@
+import { withCurrency } from "@/lib/currency";
+
 // Structured "AI receptionist info" builder. The manager fills organized
 // fields in a modal; this assembles them into the plain, readable Arabic
 // string the AI agent actually reads (clinics.ai_info_text). The structured
@@ -41,74 +43,6 @@ export const EMPTY_AI_INFO: AiInfoForm = {
   late_policy: "",
 };
 
-// Sensible starter content for a cosmetic clinic — used when a clinic has no
-// saved structured info yet. All fields are editable.
-export const SAMPLE_AI_INFO: AiInfoForm = {
-  services: [
-    { name: "استشارة أولى", price: "50 ₪", note: "تُخصم من قيمة أول جلسة", instructions: "" },
-    {
-      name: "تنظيف بشرة عميق",
-      price: "120 ₪",
-      note: "",
-      instructions: "يُفضّل الحضور بدون مكياج.",
-    },
-    {
-      name: "تقشير كيميائي",
-      price: "200 ₪",
-      note: "للجلسة",
-      instructions: "تجنّب الشمس المباشرة بعد الجلسة بيومين، واستخدم واقي الشمس.",
-    },
-    {
-      name: "حقن فيلر (شفايف/خدود)",
-      price: "600 ₪",
-      note: "يبدأ من — حسب الكمية",
-      instructions: "تجنّب الضغط على المنطقة، والنتائج تظهر خلال 3–7 أيام.",
-    },
-    {
-      name: "بوتوكس للتجاعيد",
-      price: "500 ₪",
-      note: "يبدأ من — حسب المنطقة",
-      instructions: "تجنّب الاستلقاء والرياضة لمدة 4 ساعات بعد الحقن.",
-    },
-    {
-      name: "ليزر إزالة الشعر",
-      price: "100–250 ₪",
-      note: "حسب حجم المنطقة",
-      instructions: "تجنّب الشمس قبل وبعد الجلسة بيومين، ولا تنزع الشعر بالشمع قبلها.",
-    },
-    {
-      name: "نضارة وترطيب (ميزوثيرابي)",
-      price: "250 ₪",
-      note: "للجلسة",
-      instructions: "الحضور بدون مكياج، واشرب ماءً كافياً بعد الجلسة.",
-    },
-    {
-      name: "علاج حب الشباب وآثاره",
-      price: "700 ₪",
-      note: "باقة 4 جلسات",
-      instructions: "الالتزام بالجلسات المتتابعة للحصول على أفضل نتيجة.",
-    },
-  ],
-  team: [
-    {
-      name: "د. سلمى العتيبي",
-      title: "أخصائية جلدية وتجميل",
-      services: "بوتوكس، فيلر، تنظيف بشرة عميق، ميزوثيرابي",
-      schedule: "السبت – الثلاثاء: 9 صباحاً – 3 عصراً",
-    },
-    {
-      name: "د. ريان الشهري",
-      title: "أخصائي ليزر وعناية بالبشرة",
-      services: "ليزر إزالة الشعر، تقشير كيميائي، علاج حب الشباب",
-      schedule: "الأحد – الخميس: 2 عصراً – 8 مساءً",
-    },
-  ],
-  working_hours: "السبت – الخميس: 9 صباحاً – 5 مساءً · الجمعة: إجازة",
-  insurance: "لا نتعامل مع تأمين طبي حالياً — الدفع نقداً أو تحويل.",
-  cancel_policy: "الرجاء الإلغاء قبل الموعد بـ 3 ساعات على الأقل.",
-  late_policy: "التأخر أكثر من 15 دقيقة قد يؤجّل الموعد حسب الجدول.",
-};
-
 // Tolerates older saved forms (missing per-service instructions).
 export function normalizeAiInfo(raw: unknown): AiInfoForm | null {
   if (!raw || typeof raw !== "object") return null;
@@ -139,7 +73,8 @@ export function normalizeAiInfo(raw: unknown): AiInfoForm | null {
 export function assembleAiInfo(
   clinicName: string,
   doctor: string,
-  f: AiInfoForm
+  f: AiInfoForm,
+  currency?: string | null
 ): string {
   const lines: string[] = [];
   lines.push(`عيادة ${clinicName}${doctor ? " — د. " + doctor : ""}`);
@@ -171,7 +106,7 @@ export function assembleAiInfo(
   if (services.length) {
     lines.push("", "الخدمات والأسعار:");
     for (const s of services) {
-      const price = s.price.trim() ? `: ${s.price.trim()}` : "";
+      const price = s.price.trim() ? `: ${withCurrency(s.price, currency)}` : "";
       const note = s.note.trim() ? ` (${s.note.trim()})` : "";
       lines.push(`• ${s.name.trim()}${price}${note}`);
       if (s.instructions.trim()) {

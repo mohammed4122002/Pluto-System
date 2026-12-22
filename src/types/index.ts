@@ -89,6 +89,7 @@ export interface Clinic {
   ai_info_text?: string | null;
   ai_info_form?: unknown;
   ai_persona_gender?: "female" | "male";
+  currency?: string; // undefined until the clinic_currency migration runs
   created_at: string;
   // joined
   subscription?: Subscription;
@@ -232,6 +233,7 @@ export interface AddClinicFormData {
   address: string;
   phone: string;
   clinic_key: string;
+  currency: string;
   // Step 2
   channels: Partial<ClinicChannel>[];
   // Step 3

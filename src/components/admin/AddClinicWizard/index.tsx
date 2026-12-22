@@ -57,6 +57,7 @@ export function AddClinicWizard() {
           address: data.address,
           phone: data.phone,
           clinic_key: data.clinic_key,
+          currency: data.currency,
         }),
       });
       const clinicJson = await clinicRes.json();

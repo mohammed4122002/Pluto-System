@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SpecialtyField } from "@/components/shared/SpecialtyField";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -188,10 +189,7 @@ export function ClinicActionsMenu({
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="specialty">التخصص</Label>
-              <Input id="specialty" name="specialty" defaultValue={clinic.specialty ?? ""} />
-            </div>
+            <SpecialtyField defaultValue={clinic.specialty} />
             <div className="space-y-2">
               <Label htmlFor="city">المدينة</Label>
               <Input id="city" name="city" defaultValue={clinic.city ?? ""} />

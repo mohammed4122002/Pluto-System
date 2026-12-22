@@ -4,11 +4,15 @@ import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CurrencyField } from "@/components/shared/CurrencyField";
+import { SpecialtyField } from "@/components/shared/SpecialtyField";
+import { findSpecialtyTemplate } from "@/lib/specialty-templates";
 import { slugifyClinicKey } from "@/lib/utils";
 import type { StepProps } from "./types";
 
 export function Step1_Info({ data, update }: StepProps) {
   const [keyEdited, setKeyEdited] = useState(false);
+  const template = findSpecialtyTemplate(data.specialty);
 
   function handleNameChange(name: string) {
     update({
@@ -39,12 +43,16 @@ export function Step1_Info({ data, update }: StepProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="specialty">التخصص</Label>
-        <Input
-          id="specialty"
-          value={data.specialty}
-          onChange={(e) => update({ specialty: e.target.value })}
+        <SpecialtyField
+          defaultValue={data.specialty}
+          onChange={(specialty) => update({ specialty })}
         />
+        {template ? (
+          <p className="text-xs text-muted-foreground">
+            قالب جاهز ({template.services.length} خدمات مقترحة) — يضيفه المدير من صفحة «الخدمات»
+            في لوحة العيادة ثم يحدّد الأسعار.
+          </p>
+        ) : null}
       </div>
 
       <div className="space-y-2">
@@ -65,6 +73,11 @@ export function Step1_Info({ data, update }: StepProps) {
           onChange={(e) => update({ phone: e.target.value })}
         />
       </div>
+
+      <CurrencyField
+        defaultValue={data.currency}
+        onChange={(currency) => update({ currency })}
+      />
 
       <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="address">العنوان (يظهر في رسائل واتساب)</Label>

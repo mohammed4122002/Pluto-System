@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireClinicRole } from "@/lib/auth/require-clinic-role";
-import { assembleAiInfo, type AiInfoForm } from "@/lib/ai-info";
+import { assembleAiInfo, normalizeAiInfo, type AiInfoForm } from "@/lib/ai-info";
+import { isCurrency } from "@/lib/currency";
 
 export async function updateClinicInfo(clinicId: string, formData: FormData) {
   await requireClinicRole(clinicId, ["manager"]);
@@ -13,6 +14,31 @@ export async function updateClinicInfo(clinicId: string, formData: FormData) {
   // .select() so an RLS-filtered update (0 rows) surfaces as an error instead
   // of a silent no-op success.
   const gender = String(formData.get("ai_persona_gender") ?? "female");
+
+  const name = String(formData.get("name") ?? "").trim();
+  const doctorName = String(formData.get("doctor_name") ?? "").trim();
+
+  // Absent when the clinics.currency column doesn't exist yet (the form hides
+  // the field). On a change, the saved AI text is rebuilt so the bot doesn't
+  // keep quoting prices in the old currency.
+  const currency = formData.get("currency");
+  let currencyPatch: { currency?: string; ai_info_text?: string } = {};
+  if (currency !== null) {
+    if (!isCurrency(currency)) throw new Error("عملة غير مدعومة");
+    const { data: current, error: readError } = await supabase
+      .from("clinics")
+      .select("currency, ai_info_form, ai_info_text")
+      .eq("id", clinicId)
+      .single();
+    if (readError) throw new Error(readError.message);
+    if (current.currency !== currency) {
+      const form = current.ai_info_text ? normalizeAiInfo(current.ai_info_form) : null;
+      currencyPatch = {
+        currency,
+        ...(form ? { ai_info_text: assembleAiInfo(name, doctorName, form, currency) } : {}),
+      };
+    }
+  }
 
   const cleanUrl = (v: FormDataEntryValue | null) => {
     const s = String(v ?? "").trim();
@@ -23,8 +49,9 @@ export async function updateClinicInfo(clinicId: string, formData: FormData) {
   const { data, error } = await supabase
     .from("clinics")
     .update({
-      name: String(formData.get("name") ?? "").trim(),
-      doctor_name: String(formData.get("doctor_name") ?? "").trim(),
+      name,
+      doctor_name: doctorName,
+      ...currencyPatch,
       specialty: String(formData.get("specialty") ?? "").trim() || null,
       city: String(formData.get("city") ?? "").trim() || null,
       country: String(formData.get("country") ?? "").trim() || null,
@@ -53,11 +80,11 @@ export async function saveAiInfo(clinicId: string, form: AiInfoForm) {
 
   const { data: clinic } = await supabase
     .from("clinics")
-    .select("name, doctor_name")
+    .select("*") // not by name: currency may not exist before its migration runs
     .eq("id", clinicId)
     .single();
 
-  const text = assembleAiInfo(clinic?.name ?? "", clinic?.doctor_name ?? "", form);
+  const text = assembleAiInfo(clinic?.name ?? "", clinic?.doctor_name ?? "", form, clinic?.currency);
 
   const { data, error } = await supabase
     .from("clinics")

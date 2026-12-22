@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { currencySymbol } from "@/lib/currency";
 import { createAppointment } from "@/app/clinic/[clinicId]/appointments/new/actions";
 import type { Service } from "@/types";
 
@@ -16,10 +17,12 @@ interface Employee {
 
 export function AppointmentForm({
   clinicId,
+  currency,
   services = [],
   employees = [],
 }: {
   clinicId: string;
+  currency?: string | null;
   services?: Service[];
   employees?: Employee[];
 }) {
@@ -75,7 +78,7 @@ export function AppointmentForm({
           {services.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
-              {s.price != null ? ` — ${s.price} ₪` : ""}
+              {s.price != null ? ` — ${s.price} ${currencySymbol(currency)}` : ""}
             </option>
           ))}
         </select>
