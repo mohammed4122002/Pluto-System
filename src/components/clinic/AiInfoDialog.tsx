@@ -19,12 +19,16 @@ import {
 import { saveAiInfo } from "@/app/clinic/[clinicId]/settings/actions";
 import {
   EMPTY_AI_INFO,
-  SAMPLE_AI_INFO,
   normalizeAiInfo,
   type AiInfoForm,
   type AiInfoService,
   type AiInfoDoctor,
 } from "@/lib/ai-info";
+import {
+  SPECIALTY_TEMPLATES,
+  applyTemplate,
+  findSpecialtyTemplate,
+} from "@/lib/specialty-templates";
 
 function Field({
   label,
@@ -47,19 +51,32 @@ function Field({
 
 export function AiInfoDialog({
   clinicId,
+  specialty,
   initialForm,
   hasContent,
 }: {
   clinicId: string;
+  specialty?: string | null;
   initialForm: AiInfoForm | null;
   hasContent: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [form, setForm] = useState<AiInfoForm>(
-    normalizeAiInfo(initialForm) ?? (hasContent ? EMPTY_AI_INFO : SAMPLE_AI_INFO)
-  );
+  const template = findSpecialtyTemplate(specialty);
+  const [templateId, setTemplateId] = useState(template?.id ?? "");
+  // Nothing saved yet: open on the specialty's template as a draft. The bot
+  // only ever reads what the manager saves (ai_info_text).
+  const [form, setForm] = useState<AiInfoForm>(() => {
+    const saved = normalizeAiInfo(initialForm);
+    if (saved) return saved;
+    return template && !hasContent ? applyTemplate(EMPTY_AI_INFO, template) : EMPTY_AI_INFO;
+  });
+
+  function handleApplyTemplate() {
+    const chosen = SPECIALTY_TEMPLATES.find((t) => t.id === templateId);
+    if (chosen) setForm((f) => applyTemplate(f, chosen));
+  }
 
   function patch(p: Partial<AiInfoForm>) {
     setForm((f) => ({ ...f, ...p }));
@@ -148,13 +165,38 @@ export function AiInfoDialog({
           <div className="space-y-6 py-2">
             {/* Services */}
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-semibold">الخدمات والأسعار</h4>
-                <Button type="button" variant="ghost" size="sm" onClick={() => patch(SAMPLE_AI_INFO)}>
-                  <Sparkles className="size-4" />
-                  أمثلة جاهزة
-                </Button>
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label="قالب التخصص"
+                    value={templateId}
+                    onChange={(e) => setTemplateId(e.target.value)}
+                    className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  >
+                    <option value="">اختر قالب التخصص</option>
+                    {SPECIALTY_TEMPLATES.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!templateId}
+                    onClick={handleApplyTemplate}
+                  >
+                    <Sparkles className="size-4" />
+                    إضافة القالب
+                  </Button>
+                </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                القالب يضيف الخدمات الناقصة فقط ولا يحذف ما كتبته. احذف ما لا تقدّمه العيادة
+                وأضف الأسعار — البوت لا يستخدم شيئاً قبل الحفظ.
+              </p>
               <div className="space-y-3">
                 {form.services.map((s, i) => (
                   <div key={i} className="space-y-2 rounded-lg border border-border/70 p-3">
@@ -168,7 +210,7 @@ export function AiInfoDialog({
                       <Input
                         value={s.price}
                         onChange={(e) => setService(i, "price", e.target.value)}
-                        placeholder="السعر ₪"
+                        placeholder="السعر"
                         className="w-28"
                       />
                       <Button
@@ -218,7 +260,7 @@ export function AiInfoDialog({
                       <Input
                         value={d.name}
                         onChange={(e) => setDoctor(i, "name", e.target.value)}
-                        placeholder="اسم الطبيب (مثال: د. سلمى العتيبي)"
+                        placeholder="اسم الطبيب (مثال: د. أحمد)"
                         className="flex-1"
                       />
                       <Button
@@ -234,12 +276,12 @@ export function AiInfoDialog({
                     <Input
                       value={d.title}
                       onChange={(e) => setDoctor(i, "title", e.target.value)}
-                      placeholder="التخصص (مثال: أخصائية جلدية وتجميل)"
+                      placeholder="التخصص (مثال: أخصائي أسنان)"
                     />
                     <Input
                       value={d.services}
                       onChange={(e) => setDoctor(i, "services", e.target.value)}
-                      placeholder="ما يقدّمه (مثال: بوتوكس، فيلر، تنظيف بشرة)"
+                      placeholder="ما يقدّمه (مثال: كشف، متابعة، استشارة)"
                     />
                     <Input
                       value={d.schedule}

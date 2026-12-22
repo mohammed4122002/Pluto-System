@@ -47,6 +47,9 @@ export default async function ClinicSettingsPage({
           {clinic ? <ClinicInfoForm clinic={clinic as Clinic} /> : null}
           {clinic ? (
             <AiInfoDialog
+              // Remount when the specialty is changed so the draft follows it.
+              key={(clinic as Clinic).specialty ?? ""}
+              specialty={(clinic as Clinic).specialty}
               clinicId={clinicId}
               initialForm={(clinic as Clinic).ai_info_form as AiInfoForm | null}
               hasContent={Boolean((clinic as Clinic).ai_info_text)}

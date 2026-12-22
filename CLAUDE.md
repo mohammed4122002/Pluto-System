@@ -270,6 +270,16 @@ patient/appointment counts), both manager-gated. The doctor/secretary
 patient count, and their patients' upcoming appointments (appointments
 whose `employee_user_id` = their login id).
 
+## Specialty templates (`lib/specialty-templates.ts`)
+
+Static starter content per specialty (services, durations, admin-only
+instructions), so any kind of clinic can be onboarded. `clinics.specialty`
+stores the template's label or free text; `findSpecialtyTemplate` resolves
+either. Used by the wizard (picker), the AI-info dialog (prefilled draft)
+and the services page ("إضافة من قالب"). Never put prices, doctor names or
+medical advice in a template, and never write one to `ai_info_text`
+automatically — the bot quotes it to patients, so a manager must save it.
+
 ## AI receptionist (n8n, built in n8n.cloud — not in this repo)
 
 Replaces the old static "idle state" greeting in both the WhatsApp and

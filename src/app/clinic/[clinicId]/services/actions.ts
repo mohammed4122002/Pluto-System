@@ -8,8 +8,10 @@ import {
   createService,
   updateService,
   deleteService,
+  getServices,
   type ServiceInput,
 } from "@/lib/clinic-services";
+import { SPECIALTY_TEMPLATES, sameServiceName } from "@/lib/specialty-templates";
 import type { ClinicDbConfig } from "@/types";
 
 // Managers write to the clinic's OWN DB; clinic_db_config (with the service
@@ -94,5 +96,49 @@ export async function removeService(clinicId: string, id: string): Promise<Actio
     return { ok: true };
   } catch (e) {
     return fail(e);
+  }
+}
+
+// Adds the selected services of a specialty template. Content comes from the
+// server-side template, and the current list is re-read first so a retry after
+// a partial failure doesn't create duplicates.
+export async function addTemplateServices(
+  clinicId: string,
+  templateId: string,
+  names: string[]
+): Promise<ActionResult> {
+  await requireClinicRole(clinicId, ["manager"]);
+  let added = 0;
+  try {
+    const template = SPECIALTY_TEMPLATES.find((t) => t.id === templateId);
+    if (!template) throw new Error("القالب غير موجود");
+
+    const dbConfig = await loadDbConfig(clinicId);
+    const existing = await getServices(dbConfig);
+    if (existing === null) throw new Error("تعذّر تحميل الخدمات الحالية — أعد المحاولة");
+
+    const toAdd = template.services.filter(
+      (t) => names.includes(t.name) && !existing.some((s) => sameServiceName(s.name, t.name))
+    );
+    for (const t of toAdd) {
+      await createService(dbConfig, {
+        name: t.name,
+        description: null,
+        duration_minutes: t.duration_minutes,
+        price: null,
+        active: true,
+        employee_ids: [],
+      });
+      added++;
+    }
+    return { ok: true };
+  } catch (e) {
+    const result = fail(e);
+    if (!result.ok && added > 0) {
+      return { ok: false, error: `أُضيفت ${added} خدمات ثم توقفت العملية: ${result.error}` };
+    }
+    return result;
+  } finally {
+    if (added > 0) revalidatePath(`/clinic/${clinicId}/services`);
   }
 }

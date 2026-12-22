@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { SpecialtyField } from "@/components/shared/SpecialtyField";
 import { updateClinicInfo } from "@/app/clinic/[clinicId]/settings/actions";
 import type { Clinic } from "@/types";
 
@@ -34,10 +35,7 @@ export function ClinicInfoForm({ clinic }: { clinic: Clinic }) {
           <Label htmlFor="doctor_name">اسم الطبيب</Label>
           <Input id="doctor_name" name="doctor_name" required defaultValue={clinic.doctor_name} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="specialty">التخصص</Label>
-          <Input id="specialty" name="specialty" defaultValue={clinic.specialty ?? ""} />
-        </div>
+        <SpecialtyField defaultValue={clinic.specialty} />
         <div className="space-y-2">
           <Label htmlFor="city">المدينة</Label>
           <Input id="city" name="city" defaultValue={clinic.city ?? ""} />

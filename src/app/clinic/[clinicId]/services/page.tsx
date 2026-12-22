@@ -15,7 +15,7 @@ export default async function ServicesPage({
   await requireClinicRole(clinicId, ["manager"]);
   const admin = getAdminSupabase();
 
-  const [{ data: dbConfigRow }, { data: staff }] = await Promise.all([
+  const [{ data: dbConfigRow }, { data: staff }, { data: clinic }] = await Promise.all([
     admin.from("clinic_db_config").select("*").eq("clinic_id", clinicId).single(),
     admin
       .from("platform_users")
@@ -23,6 +23,7 @@ export default async function ServicesPage({
       .eq("clinic_id", clinicId)
       .eq("is_active", true)
       .order("created_at", { ascending: true }),
+    admin.from("clinics").select("specialty").eq("id", clinicId).single(),
   ]);
 
   const dbConfig = (dbConfigRow as ClinicDbConfig | null) ?? null;
@@ -45,6 +46,7 @@ export default async function ServicesPage({
       ) : (
         <ServicesManager
           clinicId={clinicId}
+          specialty={(clinic?.specialty as string | null) ?? null}
           initialServices={services ?? []}
           employees={(staff ?? []).map((s) => ({
             id: s.id as string,

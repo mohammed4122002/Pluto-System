@@ -4,11 +4,14 @@ import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SpecialtyField } from "@/components/shared/SpecialtyField";
+import { findSpecialtyTemplate } from "@/lib/specialty-templates";
 import { slugifyClinicKey } from "@/lib/utils";
 import type { StepProps } from "./types";
 
 export function Step1_Info({ data, update }: StepProps) {
   const [keyEdited, setKeyEdited] = useState(false);
+  const template = findSpecialtyTemplate(data.specialty);
 
   function handleNameChange(name: string) {
     update({
@@ -39,12 +42,16 @@ export function Step1_Info({ data, update }: StepProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="specialty">التخصص</Label>
-        <Input
-          id="specialty"
-          value={data.specialty}
-          onChange={(e) => update({ specialty: e.target.value })}
+        <SpecialtyField
+          defaultValue={data.specialty}
+          onChange={(specialty) => update({ specialty })}
         />
+        {template ? (
+          <p className="text-xs text-muted-foreground">
+            قالب جاهز للعيادة ({template.services.length} خدمات مقترحة) — يراجعه المدير ويضيف
+            الأسعار من لوحة العيادة قبل اعتماده.
+          </p>
+        ) : null}
       </div>
 
       <div className="space-y-2">
