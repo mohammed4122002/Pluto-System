@@ -9,6 +9,7 @@ import {
   sendTwilioWhatsAppMessage,
   verifyTwilioCredentials,
 } from "@/lib/whatsapp/twilio";
+import { BRAND } from "@/lib/brand";
 
 export async function POST(request: Request) {
   const auth = await requireOwner();
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
             authToken: body.twilio_auth_token,
             from: body.twilio_whatsapp_from,
             to: recipient,
-            body: "رسالة اختبار من MediSync AI ✅",
+            body: `رسالة اختبار من ${BRAND.name} ✅`,
           });
           messageSent = true;
         } catch (err) {
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
           phoneId: body.wa_phone_id,
           accessToken: body.wa_access_token,
           to: recipient,
-          body: "رسالة اختبار من MediSync AI ✅",
+          body: `رسالة اختبار من ${BRAND.name} ✅`,
         });
         messageSent = true;
       } catch (err) {

@@ -4,54 +4,59 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.596 0.145 163.225);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.953 0.051 163.225);
-  --accent-foreground: oklch(0.393 0.095 163.225);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.596 0.145 163.225 / 45%);
-  --success: oklch(0.596 0.145 163.225);
-  --warning: oklch(0.75 0.15 75);
-  --brand-2: oklch(0.6 0.118 184.704);
+  --radius: 0.625rem;
+  --background: #f7f4f8;
+  --foreground: #25102b;
+  --card: #ffffff;
+  --card-foreground: #25102b;
+  --popover: #ffffff;
+  --popover-foreground: #25102b;
+  --primary: #5b1f63;
+  --primary-foreground: #ffffff;
+  --secondary: #efe8f1;
+  --secondary-foreground: #3b1842;
+  --muted: #f1ecf3;
+  --muted-foreground: #6d5c72;
+  --accent: #f3e6f1;
+  --accent-foreground: #4a1a51;
+  --destructive: #c5203a;
+  --destructive-foreground: #ffffff;
+  --border: #e4dbe7;
+  --input: #d5c8d9;
+  --ring: #5b1f6373;
+  --success: #146c45;
+  --warning: #935400;
+  /* Brand surfaces: plum is the dark ground, coral the single loud accent.
+     Text on coral is always plum — white on it fails contrast. */
+  --plum: #2b0f31;
+  --plum-raised: #3e1a46;
+  --plum-foreground: #f8effa;
+  --plum-muted: #c5aecb;
+  --coral: #ff7657;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.696 0.17 162.48);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.28 0.06 162.48);
-  --accent-foreground: oklch(0.9 0.08 162.48);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.696 0.17 162.48 / 45%);
-  --success: oklch(0.696 0.17 162.48);
-  --warning: oklch(0.8 0.15 75);
-  --brand-2: oklch(0.7 0.13 184.704);
+  --background: #190a1d;
+  --foreground: #f8effa;
+  --card: #25102b;
+  --card-foreground: #f8effa;
+  --popover: #2b1431;
+  --popover-foreground: #f8effa;
+  --primary: #e3a5ea;
+  --primary-foreground: #25102b;
+  --secondary: #3a1d41;
+  --secondary-foreground: #f8effa;
+  --muted: #331a39;
+  --muted-foreground: #bda9c2;
+  --accent: #43214a;
+  --accent-foreground: #f6dcf9;
+  --destructive: #ff7b8c;
+  --destructive-foreground: #25102b;
+  --border: #45294c;
+  --input: #59385f;
+  --ring: #e3a5ea73;
+  --success: #6fd3a2;
+  --warning: #f3b35c;
 }
 
 @theme inline {
@@ -76,12 +81,17 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-brand-2: var(--brand-2);
+  --color-plum: var(--plum);
+  --color-plum-raised: var(--plum-raised);
+  --color-plum-foreground: var(--plum-foreground);
+  --color-plum-muted: var(--plum-muted);
+  --color-coral: var(--coral);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-plex-arabic);
+  --font-display: var(--font-alexandria);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -92,28 +102,23 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
 }
 
 @layer utilities {
+  /* Surfaces are flat and separated by borders; elevation is only for things
+     that float above the page. */
   .shadow-brand-sm {
-    box-shadow:
-      0 1px 2px 0 oklch(0.596 0.145 163.225 / 8%),
-      0 1px 3px 0 oklch(0.145 0 0 / 4%);
+    box-shadow: 0 1px 2px 0 rgb(43 15 49 / 5%);
   }
   .shadow-brand {
-    box-shadow:
-      0 4px 20px -4px oklch(0.596 0.145 163.225 / 18%),
-      0 2px 8px -2px oklch(0.145 0 0 / 6%);
+    box-shadow: 0 6px 18px -8px rgb(43 15 49 / 22%);
   }
   .shadow-brand-lg {
-    box-shadow:
-      0 12px 40px -8px oklch(0.596 0.145 163.225 / 25%),
-      0 4px 16px -4px oklch(0.145 0 0 / 8%);
-  }
-  .ring-inset-highlight {
-    box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 12%);
-  }
-  .bg-noise {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    box-shadow: 0 20px 48px -16px rgb(43 15 49 / 34%);
   }
 }

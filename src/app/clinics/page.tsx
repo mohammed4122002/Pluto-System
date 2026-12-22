@@ -2,11 +2,14 @@ import Link from "next/link";
 import { Stethoscope } from "lucide-react";
 
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { Logo } from "@/components/shared/Logo";
+import { SiteFooter } from "@/components/home/SiteFooter";
+import { BRAND } from "@/lib/brand";
 import { ClinicDirectory } from "@/components/public/ClinicDirectory";
 import type { PublicClinic } from "@/components/public/ClinicCard";
 
 export const metadata = {
-  title: "دليل العيادات | MediSync",
+  title: `دليل العيادات | ${BRAND.name}`,
   description: "استعرض العيادات، صفِّ حسب مدينتك، واحجز موعدك مباشرة.",
 };
 
@@ -63,40 +66,28 @@ export default async function PublicClinicsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* الرأس */}
-      <header className="border-b border-border/70 bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-lg hover:opacity-80 transition-opacity">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-sm">
-              <Stethoscope className="size-5" />
-            </span>
-            <span className="bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">MediSync</span>
+    <div className="flex min-h-dvh flex-col">
+      <div className="bg-plum text-plum-foreground">
+        <header className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/">
+            <Logo />
           </Link>
-          <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+          <Link
+            href="/login"
+            className="text-sm font-medium text-plum-muted transition-colors hover:text-plum-foreground"
+          >
             دخول العيادات
           </Link>
-        </div>
-      </header>
-
-      <main className="flex-1 mx-auto max-w-6xl w-full px-4 py-8 sm:py-12">
-        {/* صفحة البطل */}
-        <div className="mb-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
-            <span className="bg-gradient-to-r from-primary via-primary/90 to-primary/70 bg-clip-text text-transparent">
-              اكتشف أفضل العيادات
-            </span>
-          </h1>
-          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            ابحث عن العيادة المناسبة حسب مدينتك وتخصصك، واحجز موعدك مباشرة بكل سهولة.
+        </header>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-10 sm:px-6">
+          <h1 className="text-3xl font-bold sm:text-5xl">دليل العيادات</h1>
+          <p className="mt-4 max-w-xl text-lg text-plum-muted">
+            ابحث حسب المدينة أو التخصص، واحجز موعدك مباشرة مع العيادة.
           </p>
-          <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground/80">
-            <div className="h-1 w-8 rounded-full bg-primary/40" />
-            <span className="font-medium">{clinics.length} عيادة متاحة الآن</span>
-            <div className="h-1 w-8 rounded-full bg-primary/40" />
-          </div>
         </div>
+      </div>
 
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
         {clinics.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border/50 bg-muted/20 py-16 px-4 text-center">
             <Stethoscope className="mx-auto mb-4 size-10 text-muted-foreground/50" />
@@ -108,12 +99,7 @@ export default async function PublicClinicsPage() {
         )}
       </main>
 
-      {/* الفوتر */}
-      <footer className="border-t border-border/70 mt-auto bg-card/30 backdrop-blur-sm">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-center text-sm text-muted-foreground">
-          <p>© 2026 MediSync. جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

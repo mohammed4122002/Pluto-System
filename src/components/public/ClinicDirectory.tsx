@@ -71,9 +71,8 @@ export function ClinicDirectory({ clinics }: { clinics: PublicClinic[] }) {
             {query && (
               <button
                 onClick={() => setQuery("")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary/10 to-primary/5 px-4 py-2 text-sm font-medium text-primary hover:from-primary/15 hover:to-primary/10 transition-all active:scale-95 border border-primary/20"
+                className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:bg-secondary transition-colors"
               >
-                <span className="text-xs opacity-70 me-0.5">🔍</span>
                 {query}
                 <X className="size-4 ms-1" />
               </button>
@@ -81,7 +80,7 @@ export function ClinicDirectory({ clinics }: { clinics: PublicClinic[] }) {
             {city && (
               <button
                 onClick={() => setCity("")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary/10 to-primary/5 px-4 py-2 text-sm font-medium text-primary hover:from-primary/15 hover:to-primary/10 transition-all active:scale-95 border border-primary/20"
+                className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:bg-secondary transition-colors"
               >
                 <MapPin className="size-4" />
                 {city}
@@ -130,7 +129,7 @@ export function ClinicDirectory({ clinics }: { clinics: PublicClinic[] }) {
 
       {/* شبكة العيادات */}
       {filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border/40 bg-gradient-to-br from-muted/50 to-muted/20 py-20 px-4 text-center">
+        <div className="rounded-xl border border-dashed border-border py-20 px-4 text-center">
           <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-primary/10">
             <MapPin className="size-8 text-primary/60" />
           </div>
@@ -144,7 +143,7 @@ export function ClinicDirectory({ clinics }: { clinics: PublicClinic[] }) {
                 setCity("");
                 setQuery("");
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-all"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-all"
             >
               مسح جميع الفلاترز
             </button>

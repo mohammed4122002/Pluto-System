@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Tajawal } from "next/font/google";
+import { Alexandria, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "@/components/shared/Providers";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-const tajawal = Tajawal({
-  variable: "--font-geist-sans",
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-plex-arabic",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const alexandria = Alexandria({
+  variable: "--font-alexandria",
+  subsets: ["arabic", "latin"],
 });
 
 const geistMono = Geist_Mono({
@@ -16,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MediSync AI",
-  description: "منصة أتمتة تواصل العيادات مع المرضى عبر واتساب",
+  title: `${BRAND.name} | ${BRAND.nameEn}`,
+  description: BRAND.description,
 };
 
 export default function RootLayout({
@@ -29,7 +35,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${tajawal.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexArabic.variable} ${alexandria.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-clip">
         <Providers>

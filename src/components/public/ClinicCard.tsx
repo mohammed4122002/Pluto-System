@@ -59,7 +59,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
   const initials = clinic.name.trim().slice(0, 2);
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-brand-sm transition-all hover:shadow-lg hover:border-primary/30">
+    <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40">
       {/* رأس البطاقة - الاسم والطبيب والتخصص */}
       <div className="flex items-start gap-3 p-4 pb-3">
         {clinic.logo_url ? (
@@ -70,7 +70,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
             className="size-14 shrink-0 rounded-xl border border-border object-cover"
           />
         ) : (
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-plum font-display text-lg font-bold text-coral">
             {initials}
           </div>
         )}
@@ -78,7 +78,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
           <h3 className="text-base font-bold leading-tight">{clinic.name}</h3>
           <p className="text-sm text-muted-foreground">{clinic.doctor_name}</p>
           {clinic.specialty ? (
-            <Badge className="mt-1.5 gap-1 bg-primary/10 text-primary hover:bg-primary/20">
+            <Badge className="mt-1.5 gap-1 bg-accent text-accent-foreground">
               <Stethoscope className="size-3" />
               {clinic.specialty}
             </Badge>
@@ -164,7 +164,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
             <a
               href={`tel:${clinic.phone}`}
               aria-label="اتصال"
-              className="flex size-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-emerald-500/15 hover:text-emerald-600"
+              className="flex size-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-success/15 hover:text-success"
             >
               <Phone className="size-4" />
             </a>
@@ -176,7 +176,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
             href={waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent("مرحباً، أريد حجز موعد 🌿")}` : `https://t.me/${clinic.telegram_bot_username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-all hover:shadow-md hover:opacity-90 active:scale-95"
+            className="ms-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/88"
           >
             {waNumber ? <MessageCircle className="size-4" /> : <Send className="size-4" />}
             احجز
@@ -184,7 +184,7 @@ export function ClinicCard({ clinic }: { clinic: PublicClinic }) {
         ) : clinic.phone ? (
           <a
             href={`tel:${clinic.phone}`}
-            className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-all hover:shadow-md hover:opacity-90 active:scale-95"
+            className="ms-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/88"
           >
             <Phone className="size-4" />
             احجز

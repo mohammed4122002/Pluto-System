@@ -30,6 +30,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Plan } from "@/types";
+import { BRAND } from "@/lib/brand";
 
 const WORKFLOW_LABEL_AR: Record<string, string> = {
   reminder: "تذكير موعد",
@@ -170,14 +171,14 @@ export default async function AdminOverviewPage() {
       />
 
       {!hasClinics && (
-        <Card className="overflow-hidden border-primary/20 bg-gradient-to-l from-primary/5 to-transparent">
+        <Card className="border-primary/25 bg-accent">
           <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-coral text-plum">
                 <Sparkles className="size-6" />
               </span>
               <div>
-                <p className="font-bold">أهلاً بك في MediSync AI 👋</p>
+                <p className="font-bold">أهلاً بك في {BRAND.name}</p>
                 <p className="mt-1 max-w-lg text-sm text-muted-foreground">
                   لم تُضف أي عيادة بعد. ابدأ بإضافة أول عيادة لتفعيل تذكيرات
                   المواعيد وتقييمات المرضى عبر واتساب تلقائياً.

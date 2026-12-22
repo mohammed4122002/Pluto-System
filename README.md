@@ -1,4 +1,4 @@
-# MediSync AI
+# وِدّ (Widd)
 
 Multi-tenant SaaS that lets clinic owners automate patient communication via
 WhatsApp. MVP has two features: automated appointment reminders and

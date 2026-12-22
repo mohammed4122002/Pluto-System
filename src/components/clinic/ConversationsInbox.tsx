@@ -19,7 +19,7 @@ const CHANNEL_LABEL: Record<string, string> = {
 
 const CHANNEL_STYLE: Record<string, string> = {
   telegram: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
-  whatsapp: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  whatsapp: "bg-success/15 text-success",
   instagram: "bg-pink-500/15 text-pink-600 dark:text-pink-400",
   messenger: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
 };
@@ -297,11 +297,11 @@ export function ConversationsInbox({
                   >
                     <div
                       className={cn(
-                        "max-w-[78%] rounded-2xl px-3 py-2 text-sm shadow-brand-sm",
+                        "max-w-[78%] rounded-xl px-3 py-2 text-sm",
                         mine
                           ? m.sender === "ai"
-                            ? "bg-primary/10 text-foreground"
-                            : "bg-emerald-600 text-white"
+                            ? "bg-accent text-accent-foreground"
+                            : "bg-primary text-primary-foreground"
                           : "bg-muted text-foreground"
                       )}
                     >
