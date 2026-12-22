@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       phone,
       clinic_key,
       // The default is left to the column, so creating a clinic keeps working
-      // on a database that doesn't have migration 27 yet.
+      // on a database without the clinic_currency migration.
       ...(currency && currency !== DEFAULT_CURRENCY ? { currency } : {}),
     })
     .select()

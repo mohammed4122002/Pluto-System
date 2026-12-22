@@ -78,15 +78,18 @@ export interface Clinic {
   doctor_name: string;
   specialty?: string;
   city?: string;
+  country?: string | null;
   address?: string;
   phone?: string;
+  instagram_url?: string | null;
+  facebook_url?: string | null;
   logo_url?: string;
   status: ClinicStatus;
   notes?: string;
   ai_info_text?: string | null;
   ai_info_form?: unknown;
   ai_persona_gender?: "female" | "male";
-  currency?: string; // undefined until migration 27 is applied
+  currency?: string; // undefined until the clinic_currency migration runs
   created_at: string;
   // joined
   subscription?: Subscription;
@@ -95,17 +98,48 @@ export interface Clinic {
   automation?: ClinicAutomation;
 }
 
+export type PaymentMethodType =
+  | "vodafone_cash"
+  | "instapay"
+  | "visa"
+  | "bank"
+  | "cash"
+  | "other";
+
+export interface ClinicPaymentMethod {
+  id: string;
+  clinic_id: string;
+  name_ar: string;
+  name_en?: string | null;
+  type: PaymentMethodType;
+  account_ref?: string | null;
+  instructions?: string | null;
+  is_enabled: boolean;
+  show_in_bot: boolean;
+  is_default: boolean;
+  sort_order: number;
+  created_at: string;
+}
+
+export type PaymentStatus = "none" | "pending" | "paid" | "rejected" | "refunded";
+
 export interface ClinicChannel {
   id: string;
   clinic_id: string;
   channel: Channel;
   is_enabled: boolean;
+  // WhatsApp provider: 'meta' (Cloud API, default) or 'twilio'.
+  wa_provider?: "meta" | "twilio";
   wa_phone_number?: string;
   wa_phone_id?: string;
   wa_waba_id?: string;
   wa_access_token?: string;
   wa_verify_token?: string;
   wa_webhook_url?: string;
+  // Twilio (when wa_provider = 'twilio')
+  twilio_account_sid?: string;
+  twilio_auth_token?: string;
+  twilio_whatsapp_from?: string;
   tg_bot_token?: string;
   tg_chat_id?: string;
   fb_page_id?: string;
@@ -150,6 +184,8 @@ export interface ClinicAutomation {
   rating_message_ar?: string;
   working_hours_start?: string;
   working_hours_end?: string;
+  deposit_enabled?: boolean;
+  deposit_amount?: number;
 }
 
 export interface Subscription {

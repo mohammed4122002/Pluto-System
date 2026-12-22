@@ -272,21 +272,19 @@ whose `employee_user_id` = their login id).
 
 ## Specialty templates (`lib/specialty-templates.ts`)
 
-Static starter content per specialty (services, durations, admin-only
-instructions), so any kind of clinic can be onboarded. `clinics.specialty`
-stores the template's label or free text; `findSpecialtyTemplate` resolves
-either. Used by the wizard (picker), the AI-info dialog (prefilled draft)
-and the services page ("إضافة من قالب"). Never put prices, doctor names or
-medical advice in a template, and never write one to `ai_info_text`
-automatically — the bot quotes it to patients, so a manager must save it.
+Static starter content per specialty (services + durations), so any kind of
+clinic can be onboarded. `clinics.specialty` stores the template's label or
+free text; `findSpecialtyTemplate` resolves either. Used by the wizard
+(picker) and the services page ("إضافة من قالب"). Never put prices, doctor
+names or medical advice in a template, and never add one to a clinic
+automatically — the bot reads saved services to patients.
 
 ## Clinic currency (`lib/currency.ts`)
 
-`clinics.currency` (migration 27, default `ILS`) is the currency of the
-clinic's own service prices; platform subscriptions stay SAR. The bot gets it
-through `ai_info_text`: numeric prices are stored bare and the symbol is added
-on assembly, so changing the currency rebuilds that text. It never converts
-amounts.
+`clinics.currency` (default `ILS`) is the currency of the clinic's own
+service prices; platform subscriptions stay SAR. Service prices are bare
+numbers, so the bot must take the currency from `clinics_config.currency`.
+Changing it never converts amounts.
 
 ## AI receptionist (n8n, built in n8n.cloud — not in this repo)
 

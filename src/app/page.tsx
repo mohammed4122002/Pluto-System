@@ -18,14 +18,20 @@ import {
   Server,
   Sheet,
   Workflow,
-  Wallet,
-  Stethoscope,
-  TrendingUp,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PLANS } from "@/lib/pricing";
+import { getAdminSupabase } from "@/lib/supabase/admin";
+import { FeaturedClinicsClient } from "@/components/home/FeaturedClinicsClient";
+import { LandingMobileNav } from "@/components/home/LandingMobileNav";
+import type { PublicClinic } from "@/components/public/ClinicCard";
+
+// Reads a live sample of clinics for the featured section, so render on demand
+// (like /clinics) rather than prerendering — the build never needs a DB
+// connection, and the homepage always reflects the current clinics.
+export const dynamic = "force-dynamic";
 
 const INTEGRATIONS = [
   { icon: MessageCircle, label: "WhatsApp Business" },
@@ -110,7 +116,49 @@ const steps = [
 
 const planOrder = ["monthly", "quarterly", "annual"] as const;
 
-export default function LandingPage() {
+type ChannelRow = {
+  channel: string;
+  is_enabled: boolean | null;
+  wa_provider: string | null;
+  twilio_whatsapp_from: string | null;
+};
+
+export default async function LandingPage() {
+  const admin = getAdminSupabase();
+  const { data } = await admin
+    .from("clinics")
+    .select(
+      "id, name, doctor_name, specialty, city, country, address, phone, instagram_url, facebook_url, logo_url, status, channels:clinic_channels(channel, is_enabled, wa_provider, twilio_whatsapp_from), automation:clinic_automation(working_hours_start, working_hours_end)"
+    )
+    .in("status", ["trial", "active"])
+    .order("name", { ascending: true });
+
+  const clinics: PublicClinic[] = (data ?? []).map((c) => {
+    const channels = (c.channels ?? []) as ChannelRow[];
+    const automation = Array.isArray(c.automation) ? c.automation[0] : c.automation;
+    const wa = channels.find((ch) => ch.channel === "whatsapp" && ch.is_enabled);
+    const waDigits = wa?.twilio_whatsapp_from
+      ? wa.twilio_whatsapp_from.replace(/\D/g, "")
+      : "";
+    return {
+      id: c.id as string,
+      name: (c.name as string) ?? "",
+      doctor_name: (c.doctor_name as string) ?? "",
+      specialty: (c.specialty as string | null) ?? null,
+      city: (c.city as string | null) ?? null,
+      country: (c.country as string | null) ?? null,
+      address: (c.address as string | null) ?? null,
+      phone: (c.phone as string | null) ?? null,
+      instagram_url: (c.instagram_url as string | null) ?? null,
+      facebook_url: (c.facebook_url as string | null) ?? null,
+      logo_url: (c.logo_url as string | null) ?? null,
+      whatsapp: waDigits || null,
+      telegram_bot_username: null,
+      working_hours_start: (automation?.working_hours_start as string | null) ?? null,
+      working_hours_end: (automation?.working_hours_end as string | null) ?? null,
+    };
+  });
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       {/* ===== Navbar ===== */}
@@ -144,9 +192,15 @@ export default function LandingPage() {
             >
               الأسعار
             </a>
+            <Link
+              href="/clinics"
+              className="rounded-full px-4 py-1.5 transition-colors hover:bg-background hover:text-foreground hover:shadow-brand-sm"
+            >
+              دليل العيادات
+            </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 md:flex">
             <Button asChild variant="ghost" className="text-muted-foreground">
               <Link href="/login">دخول العيادات</Link>
             </Button>
@@ -154,6 +208,8 @@ export default function LandingPage() {
               <Link href="/login">ابدأ الآن</Link>
             </Button>
           </div>
+
+          <LandingMobileNav />
         </div>
       </header>
 
@@ -334,110 +390,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ===== Dashboard preview ===== */}
-        <section className="scroll-mt-20">
-          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-            <div className="grid items-center gap-14 lg:grid-cols-2">
-              <div className="order-2 text-center lg:order-1 lg:text-start">
-                <Badge
-                  variant="outline"
-                  className="mb-4 border-emerald-200 bg-emerald-50 text-emerald-700"
-                >
-                  لوحة التحكم
-                </Badge>
-                <h2 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  كل تفاصيل عيادتك في شاشة واحدة
-                </h2>
-                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                  إيراد شهري، تذكيرات اليوم، تقييمات المرضى، وسجل تنفيذ كل
-                  رسالة — بتحديث لحظي وبدون الحاجة لفتح واتساب أو ملف إكسل.
-                </p>
-                <ul className="mt-6 space-y-3 text-sm">
-                  {[
-                    "نظرة عامة فورية على أداء كل عيادة",
-                    "تنبيهات تلقائية عند اقتراب انتهاء الاشتراك",
-                    "سجل كامل لكل رسالة أُرسلت ونتيجتها",
-                  ].map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center justify-center gap-2.5 lg:justify-start"
-                    >
-                      <Check className="size-4 shrink-0 text-emerald-600" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="relative order-1 lg:order-2">
-                <div
-                  aria-hidden
-                  className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-emerald-200/50 via-teal-100/30 to-transparent blur-2xl"
-                />
-                <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-brand-lg ring-inset-highlight">
-                  <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-4 py-2.5">
-                    <span className="size-2.5 rounded-full bg-destructive/50" />
-                    <span className="size-2.5 rounded-full bg-warning/50" />
-                    <span className="size-2.5 rounded-full bg-success/50" />
-                  </div>
-                  <div className="space-y-4 p-5">
-                    <div className="grid grid-cols-2 gap-3">
-                      {[
-                        { icon: Stethoscope, label: "العيادات النشطة", value: "١٢" },
-                        { icon: Wallet, label: "الإيراد الشهري", value: "٤٬٤٨٠ ر.س" },
-                        { icon: BellRing, label: "تذكيرات اليوم", value: "٣٨" },
-                        { icon: Star, label: "متوسط التقييم", value: "٤.٩" },
-                      ].map((kpi) => (
-                        <div
-                          key={kpi.label}
-                          className="rounded-xl border border-border bg-background p-3"
-                        >
-                          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <kpi.icon className="size-4" />
-                          </span>
-                          <p dir="ltr" className="mt-2 text-end text-lg font-extrabold">
-                            {kpi.value}
-                          </p>
-                          <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="rounded-xl border border-border bg-background p-3">
-                      <div className="mb-2 flex items-center justify-between">
-                        <p className="text-xs font-semibold text-muted-foreground">
-                          النشاط الأخير
-                        </p>
-                        <TrendingUp className="size-3.5 text-success" />
-                      </div>
-                      <div className="space-y-2">
-                        {[
-                          { clinic: "عيادة الشفاء", type: "تذكير موعد", ok: true },
-                          { clinic: "مركز النور", type: "طلب تقييم", ok: true },
-                          { clinic: "عيادة د. أحمد", type: "تذكير موعد", ok: true },
-                        ].map((row, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center justify-between text-xs"
-                          >
-                            <span className="font-medium">{row.clinic}</span>
-                            <span className="text-muted-foreground">{row.type}</span>
-                            <Badge variant="success" className="h-5">
-                              نجاح
-                            </Badge>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ===== Features ===== */}
-        <section id="features" className="scroll-mt-20">
+        <section id="features" className="scroll-mt-20 bg-muted/20">
           <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
             <div className="mx-auto max-w-2xl text-center">
               <Badge
@@ -603,6 +557,9 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* ===== Featured Clinics ===== */}
+        {clinics.length > 0 && <FeaturedClinicsClient initialClinics={clinics} />}
 
         {/* ===== CTA band ===== */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">

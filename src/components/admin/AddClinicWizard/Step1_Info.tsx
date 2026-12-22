@@ -49,8 +49,8 @@ export function Step1_Info({ data, update }: StepProps) {
         />
         {template ? (
           <p className="text-xs text-muted-foreground">
-            قالب جاهز للعيادة ({template.services.length} خدمات مقترحة) — يراجعه المدير ويضيف
-            الأسعار من لوحة العيادة قبل اعتماده.
+            قالب جاهز ({template.services.length} خدمات مقترحة) — يضيفه المدير من صفحة «الخدمات»
+            في لوحة العيادة ثم يحدّد الأسعار.
           </p>
         ) : null}
       </div>

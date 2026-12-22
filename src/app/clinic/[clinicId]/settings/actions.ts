@@ -40,6 +40,12 @@ export async function updateClinicInfo(clinicId: string, formData: FormData) {
     }
   }
 
+  const cleanUrl = (v: FormDataEntryValue | null) => {
+    const s = String(v ?? "").trim();
+    if (!s) return null;
+    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  };
+
   const { data, error } = await supabase
     .from("clinics")
     .update({
@@ -48,8 +54,11 @@ export async function updateClinicInfo(clinicId: string, formData: FormData) {
       ...currencyPatch,
       specialty: String(formData.get("specialty") ?? "").trim() || null,
       city: String(formData.get("city") ?? "").trim() || null,
+      country: String(formData.get("country") ?? "").trim() || null,
       address: String(formData.get("address") ?? "").trim() || null,
       phone: String(formData.get("phone") ?? "").trim() || null,
+      instagram_url: cleanUrl(formData.get("instagram_url")),
+      facebook_url: cleanUrl(formData.get("facebook_url")),
       ai_persona_gender: gender === "male" ? "male" : "female",
     })
     .eq("id", clinicId)
@@ -71,7 +80,7 @@ export async function saveAiInfo(clinicId: string, form: AiInfoForm) {
 
   const { data: clinic } = await supabase
     .from("clinics")
-    .select("*") // not by name: currency may not exist before migration 27
+    .select("*") // not by name: currency may not exist before its migration runs
     .eq("id", clinicId)
     .single();
 
@@ -103,6 +112,8 @@ export async function updateAutomation(clinicId: string, formData: FormData) {
       rating_message_ar: String(formData.get("rating_message_ar") ?? ""),
       working_hours_start: String(formData.get("working_hours_start") ?? "08:00"),
       working_hours_end: String(formData.get("working_hours_end") ?? "20:00"),
+      deposit_enabled: formData.get("deposit_enabled") === "on",
+      deposit_amount: Number(formData.get("deposit_amount") ?? 0) || 0,
     })
     .eq("clinic_id", clinicId)
     .select("id");
