@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "@/lib/currency";
 import type { AddClinicFormData } from "@/types";
 
 export interface StepProps {
@@ -13,6 +14,7 @@ export const EMPTY_FORM_DATA: AddClinicFormData = {
   address: "",
   phone: "",
   clinic_key: "",
+  currency: DEFAULT_CURRENCY,
   channels: [{ channel: "whatsapp", is_enabled: true }],
   db_config: { db_type: "supabase" },
   automation: {

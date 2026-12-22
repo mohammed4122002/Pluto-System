@@ -24,6 +24,7 @@ import {
   type AiInfoService,
   type AiInfoDoctor,
 } from "@/lib/ai-info";
+import { currencySymbol } from "@/lib/currency";
 import {
   SPECIALTY_TEMPLATES,
   applyTemplate,
@@ -52,11 +53,13 @@ function Field({
 export function AiInfoDialog({
   clinicId,
   specialty,
+  currency,
   initialForm,
   hasContent,
 }: {
   clinicId: string;
   specialty?: string | null;
+  currency?: string | null;
   initialForm: AiInfoForm | null;
   hasContent: boolean;
 }) {
@@ -210,7 +213,7 @@ export function AiInfoDialog({
                       <Input
                         value={s.price}
                         onChange={(e) => setService(i, "price", e.target.value)}
-                        placeholder="السعر"
+                        placeholder={`السعر ${currencySymbol(currency)}`}
                         className="w-28"
                       />
                       <Button

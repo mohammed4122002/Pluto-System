@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { currencySymbol } from "@/lib/currency";
 import { ServiceTemplateDialog } from "@/components/clinic/ServiceTemplateDialog";
 import { saveService, removeService } from "@/app/clinic/[clinicId]/services/actions";
 import type { Service } from "@/types";
@@ -56,12 +57,14 @@ const EMPTY_DRAFT: DraftState = {
 export function ServicesManager({
   clinicId,
   specialty,
+  currency,
   initialServices,
   employees,
   loadFailed,
 }: {
   clinicId: string;
   specialty: string | null;
+  currency: string | null;
   initialServices: Service[];
   employees: Employee[];
   loadFailed: boolean;
@@ -235,7 +238,7 @@ export function ServicesManager({
                   </span>
                   {s.price != null && (
                     <span className="font-medium text-foreground">
-                      <span dir="ltr">{s.price}</span> ₪
+                      <span dir="ltr">{s.price}</span> {currencySymbol(currency)}
                     </span>
                   )}
                 </div>
@@ -305,7 +308,7 @@ export function ServicesManager({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>السعر (₪)</Label>
+                <Label>السعر ({currencySymbol(currency)})</Label>
                 <Input
                   type="number"
                   dir="ltr"

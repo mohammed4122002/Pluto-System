@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { requireOwner } from "@/lib/auth/require-owner";
+import { DEFAULT_CURRENCY, isCurrency } from "@/lib/currency";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 export async function GET() {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { name, doctor_name, specialty, city, address, phone, clinic_key } = body;
+  const { name, doctor_name, specialty, city, address, phone, clinic_key, currency } = body;
 
   if (!name || !doctor_name || !clinic_key) {
     return NextResponse.json(
@@ -37,9 +38,24 @@ export async function POST(request: Request) {
     );
   }
 
+  if (currency !== undefined && !isCurrency(currency)) {
+    return NextResponse.json({ error: "عملة غير مدعومة" }, { status: 400 });
+  }
+
   const { data, error } = await getAdminSupabase()
     .from("clinics")
-    .insert({ name, doctor_name, specialty, city, address, phone, clinic_key })
+    .insert({
+      name,
+      doctor_name,
+      specialty,
+      city,
+      address,
+      phone,
+      clinic_key,
+      // The default is left to the column, so creating a clinic keeps working
+      // on a database that doesn't have migration 27 yet.
+      ...(currency && currency !== DEFAULT_CURRENCY ? { currency } : {}),
+    })
     .select()
     .single();
 

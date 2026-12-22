@@ -23,7 +23,7 @@ export default async function ServicesPage({
       .eq("clinic_id", clinicId)
       .eq("is_active", true)
       .order("created_at", { ascending: true }),
-    admin.from("clinics").select("specialty").eq("id", clinicId).single(),
+    admin.from("clinics").select("*").eq("id", clinicId).single(),
   ]);
 
   const dbConfig = (dbConfigRow as ClinicDbConfig | null) ?? null;
@@ -47,6 +47,7 @@ export default async function ServicesPage({
         <ServicesManager
           clinicId={clinicId}
           specialty={(clinic?.specialty as string | null) ?? null}
+          currency={(clinic?.currency as string | undefined) ?? null}
           initialServices={services ?? []}
           employees={(staff ?? []).map((s) => ({
             id: s.id as string,

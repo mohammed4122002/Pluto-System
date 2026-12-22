@@ -15,7 +15,7 @@ export default async function NewAppointmentPage({
   await requireClinicRole(clinicId, ["manager", "secretary"]);
   const admin = getAdminSupabase();
 
-  const [{ data: dbConfigRow }, { data: staff }] = await Promise.all([
+  const [{ data: dbConfigRow }, { data: staff }, { data: clinic }] = await Promise.all([
     admin.from("clinic_db_config").select("*").eq("clinic_id", clinicId).single(),
     admin
       .from("platform_users")
@@ -23,6 +23,7 @@ export default async function NewAppointmentPage({
       .eq("clinic_id", clinicId)
       .eq("is_active", true)
       .order("created_at", { ascending: true }),
+    admin.from("clinics").select("*").eq("id", clinicId).single(),
   ]);
 
   const dbConfig = (dbConfigRow as ClinicDbConfig | null) ?? null;
@@ -36,6 +37,7 @@ export default async function NewAppointmentPage({
         <CardContent className="p-6">
           <AppointmentForm
             clinicId={clinicId}
+            currency={clinic?.currency as string | undefined}
             services={services.filter((s) => s.active)}
             employees={(staff ?? []).map((s) => ({
               id: s.id as string,

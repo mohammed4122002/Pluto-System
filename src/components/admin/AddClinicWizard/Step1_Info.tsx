@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CurrencyField } from "@/components/shared/CurrencyField";
 import { SpecialtyField } from "@/components/shared/SpecialtyField";
 import { findSpecialtyTemplate } from "@/lib/specialty-templates";
 import { slugifyClinicKey } from "@/lib/utils";
@@ -72,6 +73,11 @@ export function Step1_Info({ data, update }: StepProps) {
           onChange={(e) => update({ phone: e.target.value })}
         />
       </div>
+
+      <CurrencyField
+        defaultValue={data.currency}
+        onChange={(currency) => update({ currency })}
+      />
 
       <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="address">العنوان (يظهر في رسائل واتساب)</Label>

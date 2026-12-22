@@ -280,6 +280,14 @@ and the services page ("إضافة من قالب"). Never put prices, doctor nam
 medical advice in a template, and never write one to `ai_info_text`
 automatically — the bot quotes it to patients, so a manager must save it.
 
+## Clinic currency (`lib/currency.ts`)
+
+`clinics.currency` (migration 27, default `ILS`) is the currency of the
+clinic's own service prices; platform subscriptions stay SAR. The bot gets it
+through `ai_info_text`: numeric prices are stored bare and the symbol is added
+on assembly, so changing the currency rebuilds that text. It never converts
+amounts.
+
 ## AI receptionist (n8n, built in n8n.cloud — not in this repo)
 
 Replaces the old static "idle state" greeting in both the WhatsApp and

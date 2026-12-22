@@ -1,3 +1,5 @@
+import { withCurrency } from "@/lib/currency";
+
 // Structured "AI receptionist info" builder. The manager fills organized
 // fields in a modal; this assembles them into the plain, readable Arabic
 // string the AI agent actually reads (clinics.ai_info_text). The structured
@@ -71,7 +73,8 @@ export function normalizeAiInfo(raw: unknown): AiInfoForm | null {
 export function assembleAiInfo(
   clinicName: string,
   doctor: string,
-  f: AiInfoForm
+  f: AiInfoForm,
+  currency?: string | null
 ): string {
   const lines: string[] = [];
   lines.push(`عيادة ${clinicName}${doctor ? " — د. " + doctor : ""}`);
@@ -103,7 +106,7 @@ export function assembleAiInfo(
   if (services.length) {
     lines.push("", "الخدمات والأسعار:");
     for (const s of services) {
-      const price = s.price.trim() ? `: ${s.price.trim()}` : "";
+      const price = s.price.trim() ? `: ${withCurrency(s.price, currency)}` : "";
       const note = s.note.trim() ? ` (${s.note.trim()})` : "";
       lines.push(`• ${s.name.trim()}${price}${note}`);
       if (s.instructions.trim()) {
