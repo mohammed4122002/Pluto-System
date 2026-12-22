@@ -26,6 +26,7 @@
   --ring: #5b1f6373;
   --success: #146c45;
   --warning: #935400;
+  --gold: #f0a51e; /* rating stars and bars only; too light for text */
   /* Brand surfaces: plum is the dark ground, coral the single loud accent.
      Text on coral is always plum — white on it fails contrast. */
   --plum: #2b0f31;
@@ -57,6 +58,7 @@
   --ring: #e3a5ea73;
   --success: #6fd3a2;
   --warning: #f3b35c;
+  --gold: #f6b73c;
 }
 
 @theme inline {
@@ -86,6 +88,7 @@
   --color-plum-foreground: var(--plum-foreground);
   --color-plum-muted: var(--plum-muted);
   --color-coral: var(--coral);
+  --color-gold: var(--gold);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -120,5 +123,20 @@
   }
   .shadow-brand-lg {
     box-shadow: 0 20px 48px -16px rgb(43 15 49 / 34%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-in {
+    animation: chat-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }

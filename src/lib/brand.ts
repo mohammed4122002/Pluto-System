@@ -4,4 +4,13 @@ export const BRAND = {
   name: "وِدّ",
   nameEn: "Widd",
   description: "وِدّ يدير مواعيد عيادتك على واتساب وتيليجرام: حجز، تذكير، وتقييم بعد كل زيارة.",
-} as const;
+  /** Sales WhatsApp, digits only with country code. Empty: buttons go to /login. */
+  salesWhatsapp: "",
+};
+
+/** Where "start" and "subscribe" buttons on the public site lead. */
+export function startHref(message = `مرحباً، أريد الاشتراك في ${BRAND.name} لعيادتي`) {
+  return BRAND.salesWhatsapp
+    ? `https://wa.me/${BRAND.salesWhatsapp}?text=${encodeURIComponent(message)}`
+    : "/login";
+}

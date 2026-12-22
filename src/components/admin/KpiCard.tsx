@@ -21,7 +21,7 @@ export function KpiCard({
 }) {
   return (
     <Card>
-      <CardContent className="flex h-full flex-col p-5">
+      <CardContent className="flex h-full flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">{label}</p>
           <Icon
@@ -35,7 +35,7 @@ export function KpiCard({
           />
         </div>
         <div className="mt-3 flex items-end justify-between gap-2">
-          <p dir="ltr" className="font-display text-4xl font-bold leading-none">
+          <p dir="ltr" className="font-display text-3xl font-bold leading-none sm:text-4xl">
             {value}
           </p>
           {trend ? (

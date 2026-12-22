@@ -19,8 +19,8 @@ export function RatingStars({
           className={cn(
             sizeClass,
             i < Math.round(value)
-              ? "fill-warning text-warning"
-              : "fill-transparent text-muted-foreground"
+              ? "fill-gold text-gold"
+              : "fill-muted text-input"
           )}
         />
       ))}

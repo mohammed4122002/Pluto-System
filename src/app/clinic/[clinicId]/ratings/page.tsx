@@ -147,7 +147,7 @@ export default async function ClinicRatingsPage({
                 {d.stars}★
               </span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-warning" style={{ width: `${d.percent}%` }} />
+                <div className="h-full rounded-full bg-gold" style={{ width: `${d.percent}%` }} />
               </div>
               <span className="w-10 shrink-0 text-end text-muted-foreground" dir="ltr">
                 {d.percent}%

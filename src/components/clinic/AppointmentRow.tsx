@@ -27,10 +27,10 @@ export function AppointmentRow({
 
   return (
     <TableRow>
-      <TableCell dir="ltr" className="text-end font-medium">
+      <TableCell dir="ltr" className="whitespace-nowrap text-end font-medium">
         {time}
       </TableCell>
-      <TableCell>{appointment.patient_name ?? "—"}</TableCell>
+      <TableCell className="whitespace-nowrap">{appointment.patient_name ?? "—"}</TableCell>
       <TableCell dir="ltr" className="text-end">
         {appointment.patient_phone ?? "—"}
       </TableCell>

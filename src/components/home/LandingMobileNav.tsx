@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
+import { startHref } from "@/lib/brand";
+
 const LINKS = [
   { href: "#how", label: "كيف يعمل" },
-  { href: "#features", label: "المميزات" },
+  { href: "#tour", label: "داخل اللوحة" },
   { href: "#pricing", label: "الأسعار" },
   { href: "/clinics", label: "دليل العيادات" },
 ];
@@ -65,7 +67,7 @@ export function LandingMobileNav() {
                   دخول العيادات
                 </Link>
                 <Link
-                  href="/login"
+                  href={startHref()}
                   onClick={() => setOpen(false)}
                   className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >

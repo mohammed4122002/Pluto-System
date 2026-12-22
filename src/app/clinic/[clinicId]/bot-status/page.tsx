@@ -66,7 +66,7 @@ export default async function BotStatusPage({
         description="اطمئن على أن مساعدك الذكي متصل ويعمل — حالة القنوات ونشاط البوت في مكان واحد"
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <KpiCard label="قنوات مفعّلة" value={activeChannels} icon={Radio} tone="default" />
         <KpiCard label="محادثات" value={conversations} icon={MessagesSquare} tone="default" />
         <KpiCard

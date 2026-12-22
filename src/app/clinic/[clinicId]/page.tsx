@@ -84,7 +84,7 @@ export default async function ClinicTodayPage({
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <KpiCard label="مواعيد اليوم" value={appointments?.length ?? 0} icon={CalendarCheck} />
         <KpiCard label="تم إرسال التذكير" value={sent} icon={CheckCircle2} tone="success" />
         <KpiCard label="لم يُرسل بعد" value={pending} icon={Clock} tone="warning" />
@@ -103,8 +103,16 @@ export default async function ClinicTodayPage({
       ) : null}
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="text-base">مواعيد اليوم</CardTitle>
+          {role !== "doctor" ? (
+            <Link
+              href={`/clinic/${clinicId}/appointments`}
+              className="text-sm text-primary hover:underline"
+            >
+              عرض الكل
+            </Link>
+          ) : null}
         </CardHeader>
         <CardContent className="p-0 sm:p-2">
           {appointments === null ? (
@@ -141,16 +149,6 @@ export default async function ClinicTodayPage({
                     clinicId={clinicId}
                     appointment={appointment}
                     readOnly={role === "doctor"}
-                    actions={
-                      role !== "doctor" ? (
-                        <Link
-                          href={`/clinic/${clinicId}/appointments`}
-                          className="text-sm text-primary hover:underline"
-                        >
-                          عرض الكل
-                        </Link>
-                      ) : undefined
-                    }
                   />
                 ))}
               </TableBody>
@@ -161,7 +159,7 @@ export default async function ClinicTodayPage({
 
       {upcoming.length > 0 ? (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-base">المواعيد القادمة</CardTitle>
             <Link
               href={`/clinic/${clinicId}/appointments`}

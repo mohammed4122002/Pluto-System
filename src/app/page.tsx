@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Star } from "lucide-react";
+import { ArrowLeft, Check, Plus, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PLANS } from "@/lib/pricing";
@@ -9,7 +10,14 @@ import { getAdminSupabase } from "@/lib/supabase/admin";
 import { FeaturedClinicsClient } from "@/components/home/FeaturedClinicsClient";
 import { LandingMobileNav } from "@/components/home/LandingMobileNav";
 import { SiteFooter } from "@/components/home/SiteFooter";
-import { Logo, LogoMark } from "@/components/shared/Logo";
+import { PhoneChat } from "@/components/home/PhoneChat";
+import { ProductTour } from "@/components/home/ProductTour";
+import { Logo } from "@/components/shared/Logo";
+import { BRAND, startHref } from "@/lib/brand";
+import stepChat from "@/assets/landing/step-chat.webp";
+import stepRatings from "@/assets/landing/step-ratings.webp";
+import stepReminders from "@/assets/landing/step-reminders.webp";
+import todayScreen from "@/assets/landing/today-d.webp";
 import type { PublicClinic } from "@/components/public/ClinicCard";
 
 // Reads a live sample of clinics for the featured section, so render on demand
@@ -17,64 +25,52 @@ import type { PublicClinic } from "@/components/public/ClinicCard";
 // connection, and the homepage always reflects the current clinics.
 export const dynamic = "force-dynamic";
 
-// One appointment, start to finish. `from` is who writes in the chat.
+// One appointment, start to finish. Images are crops of the real dashboard
+// with sample data.
 const JOURNEY = [
   {
-    when: "الأحد",
-    time: "9:40 مساءً",
+    when: "الأحد، 11:40 مساءً",
     title: "الحجز",
-    note: "العيادة مغلقة، والمساعد الذكي يرد ويتأكد من الدوام والمواعيد المتاحة قبل أن يحجز.",
-    chat: [
-      { from: "patient", text: "مرحبا، في موعد بكرا العصر؟" },
-      { from: "clinic", text: "أهلاً سارة، متاح 5:30 مساءً مع د. أحمد. أثبّته لك؟" },
-    ],
+    note: "المريض يكتب والعيادة مغلقة. المساعد يتأكد من الدوام والمواعيد المتاحة، ثم يحجز.",
+    image: stepChat,
+    alt: "محادثة حجز بين مريضة والمساعد الذكي كما يراها فريق العيادة",
   },
   {
-    when: "الاثنين",
-    time: "3:30 مساءً",
+    when: "الاثنين، قبل الموعد",
     title: "التذكير",
-    note: "قبل الموعد بالمدة التي تحددها، يصل المريض تذكير ويرد بالتأكيد أو الإلغاء.",
-    chat: [
-      { from: "clinic", text: "نذكّرك بموعدك اليوم 5:30 مساءً مع د. أحمد." },
-      { from: "patient", text: "أكيد، جاية" },
-    ],
+    note: "يصل كل مريض تذكير قبل موعده بالمدة التي تحددها، وترى من وصله ومن ينتظر.",
+    image: stepReminders,
+    alt: "جدول مواعيد اليوم مع حالة إرسال التذكير لكل مريض",
   },
   {
-    when: "الاثنين",
-    time: "7:00 مساءً",
+    when: "الاثنين، بعد الزيارة",
     title: "التقييم",
-    note: "بعد الزيارة يُسأل المريض عن رأيه، وتقرأ التقييم والتعليق في لوحتك.",
-    chat: [
-      { from: "clinic", text: "كيف كانت زيارتك؟ قيّمها من 1 إلى 5." },
-      { from: "patient", text: "5، شكراً لكم" },
-    ],
+    note: "يُسأل المريض عن زيارته من 1 إلى 5 مع تعليق إن أراد، وتتجمع النتائج أمامك.",
+    image: stepRatings,
+    alt: "متوسط تقييم المرضى وتطوره شهراً بشهر",
   },
-] as const;
+];
 
-const FEATURES = [
+const FAQ = [
   {
-    title: "شاشة واحدة ليوم العيادة",
-    description: "مواعيد اليوم، وحالة كل تذكير، والمحادثات التي تحتاج رداً من موظف.",
+    q: "هل يقدّم المساعد نصائح طبية؟",
+    a: "لا. يجيب عن المواعيد والخدمات ومعلومات العيادة فقط، وأي سؤال طبي يحوّله إلى العيادة.",
   },
   {
-    title: "الموظف يتدخل متى أراد",
-    description: "كل محادثات المساعد الذكي ظاهرة لفريقك، ويمكن لأي موظف استلامها والرد بنفسه.",
+    q: "ماذا لو طلب مريضان الوقت نفسه؟",
+    a: "قبل كل حجز يتحقق المساعد من الدوام ومن المواعيد المسجّلة. إذا كان الوقت محجوزاً يعتذر ويخبر المريض بالسبب.",
   },
   {
-    title: "كل دور يرى ما يخصه",
-    description: "السكرتيرة تدير المواعيد، والطبيب يرى مرضاه وتقييماته، والمدير يرى كل شيء.",
+    q: "هل نغيّر النظام الذي نعمل عليه؟",
+    a: "لا يلزم. يعمل وِدّ مع Google Sheets وSupabase وSQL Server، فتبقى مواعيدك حيث هي.",
   },
   {
-    title: "يبقى نظامك كما هو",
-    description: "يعمل مع Google Sheets أو Supabase أو SQL Server، وتتزامن المواعيد مع لوحتك.",
+    q: "من يرى محادثات المرضى؟",
+    a: "فريق عيادتك فقط، كلٌّ من حسابه. لا تصل إليها عيادة أخرى، ولا تظهر في لوحة إدارة المنصة.",
   },
   {
-    title: "ملخص يومي",
-    description: "أداء العيادة وتنبيهات مثل ارتفاع عدم الحضور، مع اقتراحات عملية.",
-  },
-  {
-    title: "بيانات كل عيادة معزولة",
-    description: "لا يصل موظف إلى بيانات عيادة أخرى، ولا يشارك المساعد معلومات عيادة مع غيرها.",
+    q: "هل يرى كل موظف كل شيء؟",
+    a: "لا. السكرتيرة تدير المواعيد، والطبيب يرى مرضاه وتقييماته، والمدير يرى التقارير والإعدادات.",
   },
 ];
 
@@ -88,25 +84,10 @@ const INCLUDED = [
 
 const NAV = [
   { href: "#how", label: "كيف يعمل" },
-  { href: "#features", label: "المميزات" },
+  { href: "#tour", label: "داخل اللوحة" },
   { href: "#pricing", label: "الأسعار" },
   { href: "/clinics", label: "دليل العيادات" },
 ];
-
-function Bubble({ from, children }: { from: "patient" | "clinic"; children: React.ReactNode }) {
-  return (
-    <p
-      className={cn(
-        "w-fit max-w-[88%] rounded-xl px-3.5 py-2.5 text-[0.9375rem] leading-relaxed",
-        from === "clinic"
-          ? "rounded-ss-sm bg-primary text-primary-foreground"
-          : "ms-auto rounded-se-sm bg-secondary text-secondary-foreground"
-      )}
-    >
-      {children}
-    </p>
-  );
-}
 
 const planOrder = ["monthly", "quarterly", "annual"] as const;
 
@@ -177,18 +158,18 @@ export default async function LandingPage() {
           <LandingMobileNav />
         </header>
 
-        <section className="relative mx-auto grid w-full max-w-6xl items-center gap-12 overflow-hidden px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pb-28 lg:pt-16">
+        <section className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-7 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:pb-16 lg:pt-16">
+          <h1 className="text-balance text-[2.5rem] font-bold leading-[1.4] sm:text-6xl sm:leading-[1.35]">
+            عيادتك ترد على كل مريض، حتى وهي مغلقة
+          </h1>
           <div>
-            <h1 className="text-balance text-[2.5rem] font-bold leading-[1.4] sm:text-6xl sm:leading-[1.35]">
-              عيادتك ترد على كل مريض، حتى وهي مغلقة
-            </h1>
-            <p className="mt-6 max-w-lg text-pretty text-lg leading-relaxed text-plum-muted">
+            <p className="text-pretty text-lg leading-relaxed text-plum-muted">
               مساعد ذكي على واتساب وتيليجرام يحجز المواعيد ويذكّر بها ويسأل عن الزيارة بعدها.
-              وأنت تتابع كل شيء من لوحة واحدة.
+              وفريقك يتابع كل شيء من لوحة واحدة.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" variant="coral">
-                <Link href="/login">
+                <Link href={startHref()}>
                   ابدأ الآن
                   <ArrowLeft className="size-4" />
                 </Link>
@@ -199,12 +180,25 @@ export default async function LandingPage() {
                 variant="ghost"
                 className="text-plum-foreground hover:bg-plum-raised hover:text-plum-foreground"
               >
-                <a href="#how">شاهد رحلة موعد</a>
+                <a href="#tour">شاهد اللوحة</a>
               </Button>
             </div>
           </div>
-          <LogoMark className="mx-auto size-56 sm:size-72 lg:size-[25rem]" />
         </section>
+
+        <div className="relative">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/4 bg-background" />
+          <div className="relative mx-auto flex w-full max-w-6xl justify-center px-4 sm:px-6 lg:block">
+            <Image
+              src={todayScreen}
+              alt="صفحة اليوم في لوحة العيادة: عدد المواعيد وحالة التذكيرات وجدول المرضى"
+              priority
+              sizes="(min-width: 1152px) 960px, 0px"
+              className="hidden w-[87%] rounded-xl shadow-brand-lg ring-1 ring-white/15 lg:block"
+            />
+            <PhoneChat className="lg:absolute lg:-bottom-8 lg:end-6" />
+          </div>
+        </div>
       </div>
 
       <main className="flex-1">
@@ -222,38 +216,29 @@ export default async function LandingPage() {
                   aria-hidden
                   className="absolute -start-[9px] top-1 size-4 rounded-full border-4 border-background bg-coral lg:-top-[9px] lg:start-0"
                 />
-                <p className="text-sm text-muted-foreground">
-                  {step.when}، {step.time}
-                </p>
+                <p className="text-sm text-muted-foreground">{step.when}</p>
                 <h3 className="mt-1 text-2xl font-bold">{step.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground lg:min-h-21">{step.note}</p>
-                <div className="mt-5 space-y-2 rounded-xl border border-border bg-card p-4">
-                  {step.chat.map((message) => (
-                    <Bubble key={message.text} from={message.from}>
-                      {message.text}
-                    </Bubble>
-                  ))}
-                </div>
+                <Image
+                  src={step.image}
+                  alt={step.alt}
+                  sizes="(min-width: 1024px) 340px, 90vw"
+                  className="mt-5 w-full rounded-xl border border-border bg-card"
+                />
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="features" className="scroll-mt-8 border-y border-border bg-card">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_2fr] lg:py-28">
-            <h2 className="text-balance text-3xl font-bold leading-snug sm:text-4xl sm:leading-snug lg:sticky lg:top-12 lg:self-start">
-              وفريقك يبقى صاحب القرار
+        <section id="tour" className="scroll-mt-0 bg-plum text-plum-foreground">
+          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+            <h2 className="text-balance text-3xl font-bold leading-snug sm:text-4xl sm:leading-snug">
+              هذه هي اللوحة التي سيعمل عليها فريقك
             </h2>
-            <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
-              {FEATURES.map((feature) => (
-                <div key={feature.title}>
-                  <dt className="font-display text-lg font-semibold">{feature.title}</dt>
-                  <dd className="mt-2 leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <ProductTour />
+            <p className="mt-5 text-sm text-plum-muted">
+              شاشات حقيقية من {BRAND.name}. أسماء المرضى والأرقام تجريبية.
+            </p>
           </div>
         </section>
 
@@ -336,11 +321,28 @@ export default async function LandingPage() {
                     )}
                   </p>
                   <Button asChild className="mt-auto" variant={highlighted ? "coral" : "outline"}>
-                    <Link href="/login">اشترك الآن</Link>
+                    <Link href={startHref(`مرحباً، أريد الاشتراك في الباقة ال${plan.label}ة`)}>اشترك الآن</Link>
                   </Button>
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        <section className="border-t border-border bg-card">
+          <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_2fr] lg:py-24">
+            <h2 className="text-3xl font-bold sm:text-4xl">أسئلة قبل أن تبدأ</h2>
+            <div className="divide-y divide-border border-y border-border">
+              {FAQ.map((item) => (
+                <details key={item.q} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-lg font-semibold outline-none focus-visible:text-primary [&::-webkit-details-marker]:hidden">
+                    {item.q}
+                    <Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="max-w-2xl pb-6 leading-relaxed text-muted-foreground">{item.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -363,7 +365,7 @@ export default async function LandingPage() {
               size="lg"
               className="bg-plum text-plum-foreground hover:bg-plum-raised"
             >
-              <Link href="/login">
+              <Link href={startHref()}>
                 ابدأ الآن
                 <ArrowLeft className="size-4" />
               </Link>

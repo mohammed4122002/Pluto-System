@@ -27,7 +27,7 @@ const STATUS_CONFIG: Record<
 > = {
   completed: { label: "مكتملة", barClass: "bg-success" },
   scheduled: { label: "مجدولة", barClass: "bg-primary" },
-  no_show: { label: "لم يحضر", barClass: "bg-warning" },
+  no_show: { label: "لم يحضر", barClass: "bg-gold" },
   cancelled: { label: "ملغاة", barClass: "bg-destructive" },
 };
 
@@ -140,7 +140,7 @@ export default async function ClinicReportsPage({
     <div className="space-y-6">
       <PageHeader title="التقارير" description={`آخر ${WEEKS} أسابيع`} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <KpiCard label="إجمالي المواعيد" value={total} icon={CalendarCheck} />
         <KpiCard
           label="نسبة الإكمال"
@@ -180,7 +180,7 @@ export default async function ClinicReportsPage({
               {averageRating}
             </p>
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Star className="size-3.5 fill-warning text-warning" />
+              <Star className="size-3.5 fill-gold text-gold" />
               {reviews.length} تقييم
             </p>
           </CardContent>
